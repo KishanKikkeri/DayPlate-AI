@@ -1,16 +1,18 @@
 import { useState } from 'react'
 
 function buildSummaryText(plan) {
+  const v = (val, fallback = '—') => (val === undefined || val === null || val === '' ? fallback : val)
+
   const lines = [
-    `${plan.day_type} • ${plan.goal || ''} • ₹${plan.budget?.user_budget} Budget`,
+    `${v(plan.day_type, 'Your Day')} • ${v(plan.goal, 'Balanced')} • ₹${v(plan.budget?.user_budget)} Budget`,
     '',
-    `Breakfast: ${plan.breakfast?.name}`,
-    `Lunch: ${plan.lunch?.name}`,
-    `Dinner: ${plan.dinner?.name}`,
+    `Breakfast: ${v(plan.breakfast?.name)}`,
+    `Lunch: ${v(plan.lunch?.name)}`,
+    `Dinner: ${v(plan.dinner?.name)}`,
     '',
-    `Budget Used: ₹${plan.budget?.estimated_cost}`,
-    `Pantry Savings: ₹${plan.budget?.pantry_savings}`,
-    `Remaining: ₹${plan.budget?.remaining}`,
+    `Budget Used: ₹${v(plan.budget?.estimated_cost)}`,
+    `Pantry Savings: ₹${v(plan.budget?.pantry_savings)}`,
+    `Remaining: ₹${v(plan.budget?.remaining)}`,
   ]
   return lines.join('\n')
 }

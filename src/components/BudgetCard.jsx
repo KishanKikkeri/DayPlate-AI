@@ -1,9 +1,10 @@
 export default function BudgetCard({ budget }) {
   if (!budget) return null
 
-  const isWithin = (budget.status || '').toLowerCase().includes('within') ||
-    (budget.status || '').toLowerCase().includes('yes') ||
-    (budget.status || '').toLowerCase().includes('ok')
+  const statusText = (budget.status || '').toLowerCase()
+  const hasNegation = /\b(not|over|exceed|cannot|can't|unable)\b/.test(statusText)
+  const hasPositiveSignal = /\b(within|ok|yes)\b/.test(statusText)
+  const isWithin = hasPositiveSignal && !hasNegation
 
   return (
     <div className="glass rounded-xl p-5 fade-up glow-accent">
