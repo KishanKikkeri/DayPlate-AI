@@ -19,8 +19,7 @@ export default function App() {
       const result = await generateMealPlan(formData)
       setPlan(result)
     } catch (err) {
-      console.error(err)
-      setError('Unable to generate meal plan. Please try again.')
+      setError(err.message)
     } finally {
       setLoading(false)
     }
@@ -41,7 +40,7 @@ export default function App() {
         <PlannerForm onSubmit={handleSubmit} loading={loading} />
 
         {error && (
-          <div className="mt-6 glass border border-red-500/30 rounded-xl p-4 text-red-400 text-sm fade-up">
+          <div role="alert" className="mt-6 glass border border-red-500/30 rounded-xl p-4 text-red-400 text-sm fade-up">
             {error}
           </div>
         )}
@@ -68,6 +67,7 @@ export default function App() {
             />
 
             <BudgetCard budget={plan.budget} />
+            <p className="text-sm text-zinc-400">Costs are estimates. Check ingredients and substitutions for dietary restrictions and allergies.</p>
 
             <SummaryCard plan={plan} />
           </div>

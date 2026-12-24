@@ -1,0 +1,22 @@
+name: DayPlate checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: |
+          GEMINI_API_KEY=server_secret_canary VITE_GEMINI_API_KEY=old_secret_canary npm run build
+          if grep -rE 'secret_canary|generativelanguage.googleapis.com|GEMINI_API_KEY' dist; then exit 1; fi
+      - run: |
+          npm run preview -- --host 127.0.0.1 &
+          curl --retry 12 --retry-all-errors -fsS http://127.0.0.1:4173/
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:4173/api/plan)" = 400

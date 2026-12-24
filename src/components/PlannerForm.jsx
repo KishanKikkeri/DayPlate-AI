@@ -1,27 +1,6 @@
 import { useState } from 'react'
 
-const DAY_TYPES = [
-  'Exam Day',
-  'Work Day',
-  'WFH',
-  'Gym Day',
-  'Travel Day',
-  'Sick Day',
-  'Lazy Day',
-  'Family Day',
-  'Regular Day',
-]
-
-const DIETS = ['Vegetarian', 'Non-Vegetarian', 'Vegan', 'Eggetarian']
-
-const GOALS = [
-  'Save Money',
-  'High Protein',
-  'Weight Loss',
-  'Muscle Gain',
-  'Healthy Eating',
-  'Quick Meals',
-]
+import { DAY_TYPES, DIETS, GOALS } from '../options.js'
 
 export default function PlannerForm({ onSubmit, loading }) {
   const [formData, setFormData] = useState({
@@ -40,7 +19,6 @@ export default function PlannerForm({ onSubmit, loading }) {
 
   function handleSubmit(e) {
     e.preventDefault()
-    console.log(formData)
     onSubmit(formData)
   }
 
@@ -91,7 +69,7 @@ export default function PlannerForm({ onSubmit, loading }) {
           <label className="block text-sm text-zinc-400 mb-2">Budget (₹)</label>
           <input
             type="number"
-            min="0"
+            min="1" max="100000"
             required
             value={formData.budget}
             onChange={(e) => update('budget', e.target.value)}
@@ -104,7 +82,7 @@ export default function PlannerForm({ onSubmit, loading }) {
           <label className="block text-sm text-zinc-400 mb-2">People</label>
           <input
             type="number"
-            min="1"
+            min="1" max="50" required
             value={formData.people}
             onChange={(e) => update('people', e.target.value)}
             className="w-full bg-surface border border-zinc-700 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent/50"
@@ -129,7 +107,7 @@ export default function PlannerForm({ onSubmit, loading }) {
         <div>
           <label className="block text-sm text-zinc-400 mb-2">Time available</label>
           <input
-            type="text"
+            type="text" maxLength={60}
             value={formData.timeAvailable}
             onChange={(e) => update('timeAvailable', e.target.value)}
             placeholder="e.g. 20 min"
@@ -142,7 +120,7 @@ export default function PlannerForm({ onSubmit, loading }) {
         <label className="block text-sm text-zinc-400 mb-2">
           What do you already have? (comma-separated)
         </label>
-        <textarea
+        <textarea maxLength={800}
           value={formData.ingredients}
           onChange={(e) => update('ingredients', e.target.value)}
           placeholder="Rice, Onion, Tomato"

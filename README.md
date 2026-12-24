@@ -1,48 +1,24 @@
 # DayPlate AI
 
-Context-aware meal planning — plans meals around your **day type**, **pantry**, and **budget**, not just dietary preference.
+Plan three meals for a day, pantry, budget in INR and group size. Expand recipes, review the shopping list and copy the daily summary. Prices and dietary fit are estimates. Review ingredients before cooking.
 
-## Setup
+## Run with Node 24
 
-```bash
-cd dayplate-ai
-npm install
-cp .env.example .env
-# edit .env and paste your Gemini API key
+```sh
+npm ci
+cp .env.example .env.local
+# Set GEMINI_API_KEY in .env.local and adjust GEMINI_MODEL for your account
 npm run dev
 ```
 
-Open the printed local URL (usually `http://localhost:5173`).
+The browser sends preferences to POST /api/plan. The server sends preferences to Gemini, validates structured output and calculates remaining funds. No key is needed for tests. Without one the server returns 503. Generation can incur charges.
 
-Get a Gemini API key at https://aistudio.google.com/apikey
+## Deploy
 
-## Build for production
+Import the repository into Vercel with Node 24. Set GEMINI_API_KEY and optionally GEMINI_MODEL in server environment settings, then deploy the entire project including api/plan.js. A static dist upload cannot serve this API. Remove any old VITE_GEMINI_API_KEY settings. Revoke previously shipped keys at the provider, replace them with restricted keys, review usage and retire old deployments. Rebuilding does not revoke a key.
 
-```bash
-npm run build
-npm run preview
-```
+Requests are limited to 8 KiB and six per client per minute per warm process. Cold starts reset the counter. For public traffic set shared edge limits, provider quotas and spending alerts. The server trusts the platform forwarding header only on Vercel. Inputs support 1–50 people and ₹1–100000. A 422 response means the estimate exceeded the budget, 429 means retry later and 502 indicates an unavailable or invalid provider response.
 
-Deploy the `dist/` folder to Vercel, Netlify, or any static host. Remember to set `VITE_GEMINI_API_KEY` as an environment variable on the host too.
+## Verify
 
-## What's implemented
-
-**Core (Agents 1–6)**
-- **Agent 1** — Vite + React + Tailwind scaffold, dark theme tokens
-- **Agent 2** — `PlannerForm` with day type, budget, diet, people, time available, pantry ingredients
-- **Agent 3** — `services/gemini.js` calling Gemini 2.5 Flash, structured JSON master prompt
-- **Agent 4** — `MealCard`, `GroceryCard`, `BudgetCard`
-- **Agent 5** — try/catch around the API call; on failure or bad JSON, shows "Unable to generate meal plan. Please try again." instead of crashing
-- **Agent 6** — dark/modern theme, `#22c55e` accent, `#18181b` base, `#27272a` surface, glassmorphism cards, fade-up entrance animation
-
-**CTO-review upgrades**
-1. **Goal field** — Save Money / High Protein / Weight Loss / Muscle Gain / Healthy Eating / Quick Meals, fed into the prompt alongside Day Type
-2. **Recipe steps** — each meal card has a collapsible "Show quick recipe" with 3–5 numbered steps from Gemini
-3. **`responseMimeType: "application/json"`** — set on `generationConfig` so Gemini returns clean JSON natively; the markdown-fence-stripping fallback parser stays in place as a safety net
-4. **Pantry savings breakdown** — grocery card is now framed as "Using existing ingredients" with the actual pantry items listed, not just a savings number
-5. **Shareable summary** — `SummaryCard` renders a copy-pasteable plan summary with a "Copy summary" button (clipboard API)
-6. **Icons** — 🍳 Breakfast, 🍛 Lunch, 🍽 Dinner, 🛒 Grocery, 💰 Budget, 🔄 Substitutions, 📋 Summary
-
-## Known limitation
-
-The Gemini call runs **client-side** with `VITE_GEMINI_API_KEY`, which means the key ships in the browser bundle. Fine for a hackathon demo. For anything beyond that, move the call behind a tiny serverless function (e.g. a Vercel Edge Function) so the key never reaches the client.
+Run npm test, npm run build and npm run preview. CI tests the HTTP endpoint using a simulated provider, checks the client bundle with dummy secrets and probes the preview route. For a live check submit a plan, confirm the browser contacts only /api/plan for generation, verify costs and expand a recipe.
