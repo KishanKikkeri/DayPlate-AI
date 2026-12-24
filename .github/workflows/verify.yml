@@ -20,3 +20,9 @@ jobs:
           npm run preview -- --host 127.0.0.1 &
           curl --retry 12 --retry-all-errors -fsS http://127.0.0.1:4173/
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:4173/api/plan)" = 400
+      - name: Exercise the production client at mobile and desktop widths
+        run: |
+          pip install playwright
+          GEMINI_API_KEY=server_secret_canary node --import ./tests/provider.mjs node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4175 --strictPort &
+          curl --retry 10 --retry-all-errors -fsS http://127.0.0.1:4175/
+          python tests/browser.py
